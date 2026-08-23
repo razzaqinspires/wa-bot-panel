@@ -1,56 +1,197 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WA-BOT Control Panel</title>
+<title>WA-BOT • Control Center</title>
 <style>
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b0f14;color:#e8eef5;font-family:Inter,system-ui,-apple-system,sans-serif}
-.container{width:min(1100px,94%);margin:auto;padding:35px 0}header{margin-bottom:30px}h1{margin:0;font-size:30px}header p{color:#7f8b99;margin-top:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}.card{background:#121820;border:1px solid #202a35;border-radius:16px;padding:22px}
-.status{display:flex;align-items:center;gap:10px;font-weight:600}.dot{width:12px;height:12px;border-radius:50%;background:#777}.running{background:#21c77a;box-shadow:0 0 12px #21c77a}.stopped{background:#e34b4b}
-.meta{color:#8c99a8;margin-top:8px;font-size:14px}.buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:20px}
-button{border:0;border-radius:10px;padding:13px 16px;background:#202a35;color:white;cursor:pointer;font-weight:600}button:hover{background:#2b3745}
-.start{background:#176b47}.stop{background:#813838}.restart{background:#76551e}
-.logs{margin-top:15px;background:#070a0e;border:1px solid #202a35;border-radius:12px;padding:15px;height:430px;overflow:auto;font-family:monospace;font-size:13px;white-space:pre-wrap}
+:root{--bg:#080b10;--panel:#10161e;--panel2:#151d27;--border:#26313d;--text:#edf3f8;--muted:#8d9aaa;--ok:#29d391;--bad:#ff5f67;--warn:#f4b94f;--accent:#68a7ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px Inter,system-ui,sans-serif}.wrap{max-width:1400px;margin:auto;padding:22px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}h1{font-size:25px;margin:0}h2{font-size:15px;margin:0 0 14px}.muted{color:var(--muted)}
+.badge{padding:7px 10px;border:1px solid var(--border);border-radius:999px;background:var(--panel)}.ok{color:var(--ok)}.bad{color:var(--bad)}.warn{color:var(--warn)}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:16px;box-shadow:0 8px 30px #0002}.span3{grid-column:span 3}.span4{grid-column:span 4}.span6{grid-column:span 6}.span8{grid-column:span 8}.span12{grid-column:span 12}
+button{border:1px solid var(--border);background:var(--panel2);color:var(--text);border-radius:9px;padding:10px 13px;cursor:pointer;font-weight:650}button:hover{filter:brightness(1.18)}button.primary{background:#1b4f8f;border-color:#2d6ebd}button.danger{background:#6e252b}.actions{display:flex;flex-wrap:wrap;gap:8px}
+.stat{font-size:24px;font-weight:750}.label{color:var(--muted);font-size:12px;margin-bottom:5px}.progress{height:8px;background:#202a35;border-radius:99px;overflow:hidden;margin-top:8px}.bar{height:100%;width:0;background:var(--accent);transition:.3s}
+pre,.console{background:#06090d;border:1px solid var(--border);border-radius:10px;padding:12px;overflow:auto}.console{height:310px;font:12px ui-monospace,monospace;white-space:pre-wrap}.tree{font:12px ui-monospace,monospace;max-height:430px;overflow:auto}.row{padding:5px 0;border-bottom:1px solid #18212a}.indent{padding-left:18px}.file{color:#b9c5d2}.dir{color:#77b1ff;font-weight:700}
+.check{display:flex;gap:9px;align-items:flex-start;padding:7px 0}.dot{width:9px;height:9px;border-radius:50%;margin-top:4px;background:var(--bad)}.dot.good{background:var(--ok)}
+input{background:#0b1016;color:var(--text);border:1px solid var(--border);border-radius:9px;padding:10px;width:100%}.source{display:grid;grid-template-columns:1fr auto;gap:8px}
+@media(max-width:900px){.span3,.span4,.span6,.span8{grid-column:span 12}}
 </style>
 </head>
 <body>
-<div class="container">
-<header><h1>🤖 WA-BOT Control Panel</h1><p>ESM • Baileys • Plugin Architecture</p></header>
+<div class="wrap">
+<header>
+<div><h1>🤖 WA-BOT Control Center</h1><div class="muted">Per-user isolated workspace • strict official-source validation</div></div>
+<div id="session" class="badge">Initializing…</div>
+</header>
+
 <div class="grid">
-<div class="card">
-<div class="status"><span id="dot" class="dot stopped"></span><span id="status">Stopped</span></div>
-<div class="meta">PID: <span id="pid">-</span></div>
-<div class="meta">Uptime: <span id="uptime">0s</span></div>
+<section class="card span8">
+<h2>Source & Deployment</h2>
+<div class="source"><input id="repo" value="https://github.com/razzaqinspires/wa-bot-esm"><button class="primary" onclick="clone()">Git Clone Official</button></div>
+<div style="height:8px"></div>
+<input id="zip" type="file" accept=".zip">
+<div style="height:8px"></div>
+<div class="actions">
+<button onclick="uploadZip()">Upload ZIP & Validate</button>
+<button onclick="install()">npm install</button>
+<button onclick="start()">▶ Start</button>
+<button class="danger" onclick="stop()">■ Stop</button>
+<button onclick="restart()">↻ Restart</button>
+<button onclick="removeWorkspace()">Delete Workspace</button>
 </div>
-<div class="card"><strong>Bot Process</strong><div class="buttons">
-<button class="start" onclick="action('start')">▶ Start</button>
-<button class="stop" onclick="action('stop')">■ Stop</button>
-<button class="restart" onclick="action('restart')">↻ Restart</button>
-</div></div>
+<div id="message" class="muted" style="margin-top:10px">Only the official repository is accepted.</div>
+</section>
+
+<section class="card span4">
+<h2>Runtime</h2>
+<div class="label">STATUS</div><div id="run" class="stat">—</div>
+<div class="label">PID</div><div id="pid">—</div>
+<div class="label">UPTIME</div><div id="uptime">—</div>
+<div class="label">BOT RAM (RSS)</div><div id="rss">—</div>
+</section>
+
+<section class="card span4">
+<h2>Host Memory</h2>
+<div class="label">USED</div><div id="hostUsed" class="stat">—</div>
+<div class="label">TOTAL</div><div id="hostTotal">—</div>
+<div class="label">FREE</div><div id="hostFree">—</div>
+<div class="progress"><div id="hostBar" class="bar"></div></div>
+</section>
+
+<section class="card span4">
+<h2>Node.js Memory</h2>
+<div class="label">HEAP USED</div><div id="heap" class="stat">—</div>
+<div class="label">HEAP TOTAL</div><div id="heapTotal">—</div>
+<div class="label">EXTERNAL</div><div id="external">—</div>
+</section>
+
+<section class="card span4">
+<h2>CPU / System</h2>
+<div class="label">CPU CORES</div><div id="cpus" class="stat">—</div>
+<div class="label">LOAD AVG</div><div id="load">—</div>
+<div class="label">WORKSPACE</div><div id="workspace" class="muted" style="word-break:break-all">—</div>
+</section>
+
+<section class="card span6">
+<h2>🔐 Strict Validation</h2>
+<div id="validation"></div>
+</section>
+
+<section class="card span6">
+<h2>📁 File Manager</h2>
+<div id="tree" class="tree">No validated workspace.</div>
+</section>
+
+<section class="card span12">
+<h2>📟 Live Console</h2>
+<div id="console" class="console">Waiting for process logs…</div>
+</section>
 </div>
-<div class="card" style="margin-top:20px"><strong>📟 Live Console</strong><div id="logs" class="logs">Waiting for bot logs...</div></div>
 </div>
+
 <script>
-async function action(command){try{await fetch(`/api/${command}`);update()}catch(e){console.error(e)}}
-function formatUptime(s){return `${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`}
+let userId = localStorage.getItem('wa_panel_user')
+
+async function api(path, options={}) {
+  options.headers = {...(options.headers||{}), 'X-Panel-User': userId}
+  const r = await fetch(path, options)
+  const d = await r.json()
+  if(!r.ok) throw new Error(d.error || 'Request failed')
+  return d
+}
+
+async function init(){
+  if(!userId){
+    const r=await fetch('/api/session',{method:'POST'})
+    const d=await r.json()
+    userId=d.id
+    localStorage.setItem('wa_panel_user',userId)
+  }
+  document.getElementById('session').textContent='Workspace: '+userId.slice(0,8)
+  update()
+}
+
+function msg(x, good=false){
+  const e=document.getElementById('message')
+  e.textContent=x
+  e.className=good?'ok':'muted'
+}
+
+async function clone(){
+  try{
+    const d=await api('/api/clone',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:document.getElementById('repo').value})})
+    msg('Official repository cloned and strictly validated.',true); renderValidation(d.validation); update()
+  }catch(e){msg(e.message)}
+}
+async function uploadZip(){
+  const f=document.getElementById('zip').files[0]
+  if(!f)return msg('Pilih file ZIP terlebih dahulu.')
+  const fd=new FormData();fd.append('file',f)
+  try{
+    const d=await api('/api/upload',{method:'POST',body:fd})
+    msg('ZIP diterima dan lolos validasi official bot.',true);renderValidation(d.validation);update()
+  }catch(e){msg(e.message)}
+}
+async function install(){try{msg('npm install sedang berjalan…');await api('/api/install',{method:'POST'});msg('Dependencies installed.',true);update()}catch(e){msg(e.message)}}
+async function start(){try{await api('/api/start',{method:'POST'});update()}catch(e){msg(e.message)}}
+async function stop(){try{await api('/api/stop',{method:'POST'});update()}catch(e){msg(e.message)}}
+async function restart(){try{await api('/api/restart',{method:'POST'});update()}catch(e){msg(e.message)}}
+async function removeWorkspace(){if(!confirm('Hapus workspace bot ini?'))return;try{await api('/api/delete-workspace',{method:'POST'});msg('Workspace deleted.');update()}catch(e){msg(e.message)}}
+
+function fmt(n){
+ if(!Number.isFinite(n))return '—'
+ const u=['B','KB','MB','GB','TB'];let i=0
+ while(n>=1024&&i<u.length-1){n/=1024;i++}
+ return n.toFixed(i?2:0)+' '+u[i]
+}
+function fmtTime(s){return `${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`}
+
+function renderValidation(v){
+ if(!v)return
+ const items=[
+  ['Official repository origin',v.validation?.officialOrigin],
+  ['Required project files',v.validation?.requiredFiles],
+  ['Package signature',v.validation?.packageSignature]
+ ]
+ document.getElementById('validation').innerHTML=items.map(([n,ok])=>`<div class="check"><span class="dot ${ok?'good':''}"></span><div><b>${ok?'PASS':'FAIL'}</b> — ${n}</div></div>`).join('')
+ + `<div class="muted" style="margin-top:10px">Origin: ${v.origin||'—'}<br>Expected: ${v.expectedOrigin}</div>`
+ + (v.checks||[]).map(x=>`<div class="check"><span class="dot ${x.ok?'good':''}"></span><div>${x.file}</div></div>`).join('')
+}
+
+function renderTree(items, level=0){
+ return (items||[]).map(x=>{
+  const icon=x.type==='directory'?'📁':'📄'
+  return `<div class="row ${x.type==='directory'?'dir':'file'}" style="padding-left:${level*18}px">${icon} ${x.name}${x.type==='file'?' <span class="muted">('+fmt(x.size)+')</span>':''}</div>${x.children?renderTree(x.children,level+1):''}`
+ }).join('')
+}
+
 async function update(){
  try{
-  const data=await (await fetch('/api/status',{cache:'no-store'})).json()
-  const running=data.running
-  document.getElementById('status').textContent=running?'Running':'Stopped'
-  document.getElementById('pid').textContent=data.pid||'-'
-  document.getElementById('uptime').textContent=formatUptime(data.uptime)
-  document.getElementById('dot').className=`dot ${running?'running':'stopped'}`
-  if(data.logs.length){
-   const el=document.getElementById('logs')
-   el.textContent=data.logs.map(x=>`[${new Date(x.time).toLocaleTimeString()}] [${x.type}] ${x.message}`).join('\n')
-   el.scrollTop=el.scrollHeight
-  }
- }catch(e){console.error(e)}
+  const d=await api('/api/status')
+  renderValidation(d.validation)
+  document.getElementById('run').textContent=d.process.running?'RUNNING':'STOPPED'
+  document.getElementById('run').className='stat '+(d.process.running?'ok':'bad')
+  document.getElementById('pid').textContent=d.process.pid||'—'
+  document.getElementById('uptime').textContent=fmtTime(d.process.uptime||0)
+  document.getElementById('rss').textContent=fmt(d.process.rss)
+  document.getElementById('hostUsed').textContent=fmt(d.stats.host.usedMemory)
+  document.getElementById('hostTotal').textContent=fmt(d.stats.host.totalMemory)
+  document.getElementById('hostFree').textContent=fmt(d.stats.host.freeMemory)
+  document.getElementById('hostBar').style.width=d.stats.host.usedPercent.toFixed(1)+'%'
+  document.getElementById('heap').textContent=fmt(d.stats.process.heapUsed)
+  document.getElementById('heapTotal').textContent=fmt(d.stats.process.heapTotal)
+  document.getElementById('external').textContent=fmt(d.stats.process.external)
+  document.getElementById('cpus').textContent=d.stats.host.cpus
+  document.getElementById('load').textContent=d.stats.host.loadAverage.map(x=>x.toFixed(2)).join(' / ')
+  document.getElementById('workspace').textContent=d.user.botPath
+  document.getElementById('console').textContent=(d.logs||[]).map(x=>`[${new Date(x.time).toLocaleTimeString()}] [${x.type}] ${x.message}`).join('\n')||'Waiting for process logs…'
+  const t=await api('/api/files')
+  document.getElementById('tree').innerHTML=renderTree(t.tree)||'No validated workspace.'
+ }catch(e){document.getElementById('message').textContent=e.message}
 }
-setInterval(update,1000);update()
+setInterval(update,2000)
+init()
 </script>
 </body>
 </html>

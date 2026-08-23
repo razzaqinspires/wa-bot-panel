@@ -1,0 +1,13 @@
+{
+  "name": "wa-bot-panel",
+  "version": "1.0.0",
+  "description": "Web control panel untuk menjalankan `src/index.js` dari project WA-BOT ESM.",
+  "main": "index.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "panel": "node panel/server.js"
+  },
+  "author": "Arifi Razzaq",
+  "license": "ISC"
+}
