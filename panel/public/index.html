@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WA-BOT Control Panel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b0f14;color:#e8eef5;font-family:Inter,system-ui,-apple-system,sans-serif}
+.container{width:min(1100px,94%);margin:auto;padding:35px 0}header{margin-bottom:30px}h1{margin:0;font-size:30px}header p{color:#7f8b99;margin-top:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}.card{background:#121820;border:1px solid #202a35;border-radius:16px;padding:22px}
+.status{display:flex;align-items:center;gap:10px;font-weight:600}.dot{width:12px;height:12px;border-radius:50%;background:#777}.running{background:#21c77a;box-shadow:0 0 12px #21c77a}.stopped{background:#e34b4b}
+.meta{color:#8c99a8;margin-top:8px;font-size:14px}.buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:20px}
+button{border:0;border-radius:10px;padding:13px 16px;background:#202a35;color:white;cursor:pointer;font-weight:600}button:hover{background:#2b3745}
+.start{background:#176b47}.stop{background:#813838}.restart{background:#76551e}
+.logs{margin-top:15px;background:#070a0e;border:1px solid #202a35;border-radius:12px;padding:15px;height:430px;overflow:auto;font-family:monospace;font-size:13px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<div class="container">
+<header><h1>🤖 WA-BOT Control Panel</h1><p>ESM • Baileys • Plugin Architecture</p></header>
+<div class="grid">
+<div class="card">
+<div class="status"><span id="dot" class="dot stopped"></span><span id="status">Stopped</span></div>
+<div class="meta">PID: <span id="pid">-</span></div>
+<div class="meta">Uptime: <span id="uptime">0s</span></div>
+</div>
+<div class="card"><strong>Bot Process</strong><div class="buttons">
+<button class="start" onclick="action('start')">▶ Start</button>
+<button class="stop" onclick="action('stop')">■ Stop</button>
+<button class="restart" onclick="action('restart')">↻ Restart</button>
+</div></div>
+</div>
+<div class="card" style="margin-top:20px"><strong>📟 Live Console</strong><div id="logs" class="logs">Waiting for bot logs...</div></div>
+</div>
+<script>
+async function action(command){try{await fetch(`/api/${command}`);update()}catch(e){console.error(e)}}
+function formatUptime(s){return `${Math.floor(s/3600)}h ${Math.floor((s%3600)/60)}m ${s%60}s`}
+async function update(){
+ try{
+  const data=await (await fetch('/api/status',{cache:'no-store'})).json()
+  const running=data.running
+  document.getElementById('status').textContent=running?'Running':'Stopped'
+  document.getElementById('pid').textContent=data.pid||'-'
+  document.getElementById('uptime').textContent=formatUptime(data.uptime)
+  document.getElementById('dot').className=`dot ${running?'running':'stopped'}`
+  if(data.logs.length){
+   const el=document.getElementById('logs')
+   el.textContent=data.logs.map(x=>`[${new Date(x.time).toLocaleTimeString()}] [${x.type}] ${x.message}`).join('\n')
+   el.scrollTop=el.scrollHeight
+  }
+ }catch(e){console.error(e)}
+}
+setInterval(update,1000);update()
+</script>
+</body>
+</html>
